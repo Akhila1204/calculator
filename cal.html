@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="calculator">
+    <div class="display" id="display">
+      <div class="expr" id="expr"></div>
+      <div class="value" id="value">0</div>
+    </div>
+
+    <div class="keys">
+      <button class="btn-ghost" data-action="clear">AC</button>
+      <button class="btn-ghost" data-action="back">⌫</button>
+      <button class="btn-ghost" data-action="percent">%</button>
+      <button class="btn-op" data-value="/">÷</button>
+
+      <button class="btn-num" data-value="7">7</button>
+      <button class="btn-num" data-value="8">8</button>
+      <button class="btn-num" data-value="9">9</button>
+      <button class="btn-op" data-value="*">×</button>
+
+      <button class="btn-num" data-value="4">4</button>
+      <button class="btn-num" data-value="5">5</button>
+      <button class="btn-num" data-value="6">6</button>
+      <button class="btn-op" data-value="-">−</button>
+
+      <button class="btn-num" data-value="1">1</button>
+      <button class="btn-num" data-value="2">2</button>
+      <button class="btn-num" data-value="3">3</button>
+      <button class="btn-op" data-value="+">+</button>
+
+      <button class="btn-num btn-wide" data-value="0">00</button>
+      <button class="btn-num btn-wide" data-value="0">0</button>
+      <button class="btn-num" data-value=".">.</button>
+      <button class="btn-op" data-action="equals">=</button>
+    </div>
+
+    <div class="footer">
+      Keyboard friendly — use numbers, + - * / . Enter =, Backspace, Esc
+    </div>
+  </main>
+
+  <!-- JavaScript -->
+  <script>
+    (() => {
+  const exprEl = document.getElementById('expr');
+  const valueEl = document.getElementById('value');
+  const keysContainer = document.querySelector('.keys');
+
+  let expr = '';
+
+  function sanitizeForEval(s) {
+    if (!/^[0-9+\-*/().% \u00A0]*$/.test(s)) return null;
+    return s.replace(/×/g, '×').replace(/÷/g, '÷').replace(/−/g, '-');
+  }
+
+  // Check if expression ends with operator or dot (incomplete)
+  function isIncompleteExpression(e) {
+    return /[+\-*/.%]$/.test(e.trim());
+  }
+
+  // Show live result (normal text)
+  function updateDisplay() {
+    exprEl.textContent = expr ;
+
+    // make result normal (not bold) while typing
+    valueEl.style.fontWeight = "normal";
+
+    if (!expr || isIncompleteExpression(expr)) {
+      valueEl.textContent = '';
+      return;
+    }
+
+    const sanitized = sanitizeForEval(expr.replace(/%/g, '/100'));
+    if (sanitized) {
+      try {
+        const result = Function('return (' + sanitized + ')')();
+        if (result === Infinity || Number.isNaN(result)) throw new Error();
+        valueEl.textContent = String(result);
+      } catch {
+        valueEl.textContent = 'Error';
+      }
+    } else {
+      valueEl.textContent = '0';
+    }
+  }
+
+  // Append digits/operators
+  function appendToken(token) {
+    if (token === '.') {
+      const parts = expr.split(/[^0-9.]/);
+      const last = parts[parts.length - 1];
+      if (last && last.includes('.')) return;
+      if (expr === '' || /[+\-*/(]$/.test(expr)) expr += '0';
+    }
+
+    if (/^[+\-*/]$/.test(token)) {
+      if (expr === '' && token !== '-') return;
+      if (/[+\-*/]$/.test(expr)) expr = expr.slice(0, -1);
+    }
+
+    expr += token;
+    updateDisplay();
+  }
+
+  function doBack() {
+    expr = expr.slice(0, -1);
+    updateDisplay();
+  }
+
+  function doClear() {
+    expr = '';
+    updateDisplay();
+    valueEl.textContent = '0';
+    valueEl.style.fontWeight = "normal";
+  }
+
+  function doPercent() {
+    if (/[0-9)]$/.test(expr)) expr += '%';
+    updateDisplay();
+  }
+
+  // Bold result only when "=" pressed
+  function doEquals() {
+    const sanitized = sanitizeForEval(expr.replace(/%/g, '/100'));
+    if (!sanitized || isIncompleteExpression(expr)) {
+      valueEl.textContent = 'Error';
+      return;
+    }
+    try {
+      const result = Function('return (' + sanitized + ')')();
+      if (result === Infinity || Number.isNaN(result)) throw new Error();
+      expr = String(result);
+      valueEl.textContent = String(result);
+      valueEl.style.fontWeight = "bold"; // <-- Bold result after pressing "="
+    } catch {
+      valueEl.textContent = 'Error';
+    }
+  }
+
+  keysContainer.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('button');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const val = btn.dataset.value;
+
+    if (action) {
+      if (action === 'clear') return doClear();
+      if (action === 'back') return doBack();
+      if (action === 'percent') return doPercent();
+      if (action === 'equals') return doEquals();
+    } else if (val) appendToken(val);
+  });
+
+  // Keyboard input support
+  window.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9') { appendToken(e.key); e.preventDefault(); return; }
+    if (['+','-','*','/','(',')','.'].includes(e.key)) { appendToken(e.key); e.preventDefault(); return; }
+    if (e.key === 'Enter' || e.key === '=') { doEquals(); e.preventDefault(); return; }
+    if (e.key === 'Backspace') { doBack(); e.preventDefault(); return; }
+    if (e.key === 'Escape') { doClear(); e.preventDefault(); return; }
+    if (e.key === '%') { doPercent(); e.preventDefault(); return; }
+  });
+
+  updateDisplay();
+})();
+
+</script>
+
+</body>
+</html>

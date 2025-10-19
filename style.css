@@ -1,0 +1,115 @@
+/* Reset and base styling */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #74b9ff, #a29bfe);
+}
+
+/* Calculator container */
+.calculator {
+  background: #fff;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 6px 15px rgba(24, 23, 23, 0.2);
+  width: 340px;
+  max-width: 90%;
+}
+
+/* Display section */
+.display {
+  background: #353434;
+  color: #0ff;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  text-align: right;
+  word-wrap: break-word;
+  box-shadow: 0 8px 10px rgba(0, 0, 0, 0.2);
+}
+
+.display .expr {
+  font-size: 18px;
+  color: #aaa;
+  min-height: 22px;
+}
+
+.display .value {
+  font-size: 25px;
+  color: #fff;
+  margin-top: 5px;
+}
+
+/* Button grid */
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+button {
+  font-size: 15px;
+  width: 60px;            
+  height: 60px;           
+  border: none;
+  border-radius: 50%;    
+  cursor: pointer;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  justify-content: center;
+  
+}
+
+
+/* Button colors */
+.btn-num {
+  background: #f1f2f6;
+}
+
+.btn-num:hover {
+  background: #b0b5bb;
+}
+
+.btn-op {
+  background: #0984e3;
+  color: white;
+}
+
+.btn-op:hover {
+  background: #74b9ff;
+}
+
+.btn-ghost {
+  background: #ffeaa7;
+}
+
+.btn-ghost:hover {
+  background: #fdcb6e;
+}
+
+/* Wide button for 0 */
+
+
+/* Footer note */
+.footer {
+  text-align: center;
+  font-size: 12px;
+  color: #555;
+  margin-top: 30px;
+}
+.display .value::after {
+  content: '|';
+  animation: blink 1s step-start infinite;
+}
+
+
